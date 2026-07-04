@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block page_title %}Keyword Review{% endblock %}
+
+{% block content %}
+<div class="workspace-layout py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h3 class="section-heading mb-1">Keyword Review</h3>
+      <p class="text-muted mb-0">Review and edit keywords for each PDF. Separate items with commas.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard' %}" class="btn btn-light rounded-pill px-4">
+        <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <form method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-12 col-md-6 col-lg-5">
+      <label class="form-label small text-muted">Search</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search title, folder, filename, or keywords">
+    </div>
+    <div class="col-12 col-md-4 col-lg-3">
+      <label class="form-label small text-muted">Folder</label>
+      <select name="folder" class="form-select">
+        <option value="">All folders</option>
+        {% for folder in folders %}
+        <option value="{{ folder.id }}" {% if folder_filter == folder.id|stringformat:'s' %}selected{% endif %}>{{ folder.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary-custom rounded-pill px-4">Filter</button>
+      <a href="{% url 'keyword_review' %}" class="btn btn-light rounded-pill px-4">Reset</a>
+    </div>
+  </form>
+
+  <form id="bulkKeywordForm" method="post" class="mb-3 d-flex flex-wrap align-items-center gap-2">
+    {% csrf_token %}
+    <input type="hidden" name="bulk_action" value="apply_suggested">
+    <input type="hidden" name="q" value="{{ q }}">
+    <input type="hidden" name="folder" value="{{ folder_filter }}">
+    <button type="submit" class="btn btn-primary-custom rounded-pill px-4">Apply suggested to selected</button>
+    <button type="button" class="btn btn-light rounded-pill px-4" onclick="toggleAllCheckboxes(true)">Select all</button>
+    <button type="button" class="btn btn-light rounded-pill px-4" onclick="toggleAllCheckboxes(false)">Clear selection</button>
+    <span class="text-muted small">Use the checkboxes below to batch-apply cleaner suggestions.</span>
+  </form>
+
+  <div class="mb-3 text-muted small">Showing {{ pdf_rows|length }} PDF(s)</div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="card shadow-sm border-0 rounded-4">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 5%">
+                <input type="checkbox" id="selectAllCheckbox" onclick="toggleAllCheckboxes(this.checked)">
+              </th>
+              <th style="width: 22%">Title</th>
+              <th style="width: 20%">Folder</th>
+              <th style="width: 22%">Uploaded By</th>
+              <th style="width: 28%">Current Keywords</th>
+              <th style="width: 28%">Suggested</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in pdf_rows %}
+            {% with pdf=row.pdf %}
+            <tr>
+              <td>
+                <input type="checkbox" class="bulk-pdf-checkbox" name="selected_pdf_ids" value="{{ pdf.id }}" form="bulkKeywordForm">
+              </td>
+              <td>
+                <div class="fw-semibold text-dark">{{ pdf.title }}</div>
+                <div class="small text-muted text-truncate" style="max-width: 260px;">{{ pdf.file.name }}</div>
+              </td>
+              <td>{{ pdf.folder.name|default:'—' }}</td>
+              <td>{{ pdf.uploaded_by.username }}</td>
+              <td>
+                <form method="post" class="d-flex flex-column gap-2">
+                  {% csrf_token %}
+                  <input type="hidden" name="pdf_id" value="{{ pdf.id }}">
+                  <input id="keywords-{{ pdf.id }}" type="text" name="keywords" class="form-control form-control-sm" value="{{ row.keywords_text }}" placeholder="comma-separated keywords">
+                  <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 align-self-start">Save</button>
+                </form>
+              </td>
+              <td>
+                <div class="d-flex flex-column gap-2">
+                  <div class="small text-muted">
+                    {% if row.suggested_keywords %}
+                      {% for kw in row.suggested_keywords %}
+                        <span class="badge rounded-pill text-bg-light border me-1 mb-1">{{ kw }}</span>
+                      {% endfor %}
+                    {% else %}
+                      <span class="text-muted">No clean suggestions found.</span>
+                    {% endif %}
+                  </div>
+                  <button type="button" class="btn btn-outline-primary btn-sm rounded-pill align-self-start" onclick="fillSuggestedKeywords('{{ pdf.id }}', '{{ row.suggested_keywords|join:', '|escapejs }}')">Use suggested</button>
+                </div>
+              </td>
+            </tr>
+            {% endwith %}
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-5">No PDFs found.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function fillSuggestedKeywords(pdfId, keywordsText) {
+    const input = document.getElementById(`keywords-${pdfId}`);
+    if (input) {
+      input.value = keywordsText;
+      input.focus();
+    }
+  }
+
+  function toggleAllCheckboxes(checked) {
+    document.querySelectorAll('.bulk-pdf-checkbox').forEach((checkbox) => {
+      checkbox.checked = checked;
+    });
+    const master = document.getElementById('selectAllCheckbox');
+    if (master) {
+      master.checked = checked;
+    }
+  }
+</script>
+{% endblock %}

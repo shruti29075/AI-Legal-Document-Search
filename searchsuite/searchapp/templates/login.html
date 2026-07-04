@@ -1,0 +1,326 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% trans "Sign In" %} - Nimble</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            /* Beautiful mesh gradient background matching the provided image */
+            background-color: #e0e7ff;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.7) 0%, transparent 50%), 
+                radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.6) 0%, transparent 50%), 
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.8) 0%, transparent 50%), 
+                radial-gradient(circle at 90% 90%, rgba(233, 213, 255, 0.6) 0%, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            position: relative;
+        }
+
+        /* Top left home link */
+        .home-link {
+            position: absolute;
+            top: 2rem;
+            left: 2.5rem;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            transition: opacity 0.2s;
+        }
+        .home-link:hover {
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        /* Logo above card */
+        .brand-logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            color: #111827;
+            gap: 0.75rem;
+        }
+        .brand-logo-container img {
+            height: 45px;
+            width: 45px;
+            object-fit: contain;
+        }
+        .brand-name {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #111827;
+            letter-spacing: 1px;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 440px;
+            padding: 0 1rem;
+            z-index: 10;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            padding: 3rem 2.5rem;
+            border: none;
+        }
+
+        .card-title {
+            text-align: center;
+            font-weight: 800;
+            font-size: 1.7rem;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 2.5rem;
+            font-weight: 500;
+        }
+
+        .form-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control-custom {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            font-size: 0.9rem;
+            color: #111827;
+            box-shadow: none;
+            transition: all 0.2s ease;
+            background-color: #fcfcfd;
+        }
+
+        .form-control-custom::placeholder {
+            color: #9ca3af;
+        }
+
+        .form-control-custom:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            background-color: #ffffff;
+            outline: none;
+        }
+
+        .input-group-text-custom {
+            background: #fcfcfd;
+            border: 1px solid #e5e7eb;
+            border-left: none;
+            color: #9ca3af;
+            cursor: pointer;
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .form-control-custom:focus + .input-group-text-custom {
+            border-color: #6366f1;
+            background-color: #ffffff;
+        }
+
+        .options-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .form-check-input {
+            cursor: pointer;
+            margin-top: 0.15rem;
+        }
+        .form-check-input:checked {
+            background-color: #6366f1;
+            border-color: #6366f1;
+        }
+
+        .forgot-link {
+            color: #6366f1;
+            text-decoration: none;
+        }
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .btn-primary-custom {
+            background-color: #5a67d8; /* The blue/purple from the image */
+            border: none;
+            color: #fff;
+            border-radius: 10px;
+            padding: 0.8rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            width: 100%;
+            transition: all 0.2s ease;
+            margin-bottom: 1rem;
+        }
+        .btn-primary-custom:hover {
+            background-color: #4c51bf;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(90, 103, 216, 0.3);
+        }
+
+        .btn-google {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            color: #374151;
+            border-radius: 10px;
+            padding: 0.8rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            width: 100%;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+        .btn-google:hover {
+            background-color: #f9fafb;
+            border-color: #d1d5db;
+            color: #374151;
+        }
+        .btn-google img {
+            width: 18px;
+            height: 18px;
+        }
+
+        .bottom-links {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+        .bottom-links a {
+            color: #5a67d8;
+            text-decoration: none;
+            font-weight: 700;
+            margin-left: 0.25rem;
+        }
+        .bottom-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="{% url 'search_page' %}" class="home-link">
+        <i class="fas fa-chevron-left"></i> Home page
+    </a>
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="brand-logo-container mb-4">
+                <img src="{% static 'main/images/Nimble_circle_only.png' %}" alt="Nimble Logo" style="height: 35px; width: 35px;">
+                <span class="brand-name" style="font-size: 1.4rem;">NIMBLE</span>
+            </div>
+            
+            <h1 class="card-title">Welcome Back!</h1>
+            <p class="card-subtitle">We missed you! Please enter your details.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-danger" style="font-size: 0.85rem; padding: 0.75rem; border-radius: 10px;" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" novalidate autocomplete="off">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="id_username" class="form-label">Username</label>
+                          <input type="text" autocomplete="off" class="form-control form-control-custom {% if form.username.errors %}is-invalid{% endif %}" 
+                              id="id_username" name="username" placeholder="Enter your username" 
+                              value="{{ form.username.value|default:'' }}" required>
+                    {% if form.username.errors %}
+                        <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_password" class="form-label">Password</label>
+                    <div class="input-group">
+                           <input type="password" autocomplete="new-password" class="form-control form-control-custom" style="border-right: none;"
+                               id="id_password" name="password" placeholder="Enter your password" required>
+                        <span class="input-group-text input-group-text-custom" id="togglePassword">
+                            <i class="fas fa-eye-slash"></i>
+                        </span>
+                    </div>
+                    {% if form.password.errors %}
+                        <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="options-row">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="rememberMe">
+                        <label class="form-check-label text-muted" for="rememberMe" style="font-weight: 500;">Remember me</label>
+                    </div>
+                    <a href="#" class="forgot-link">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary-custom">
+                    Sign in
+                </button>
+
+                <a href="#" class="btn-google" onclick="alert('Google Sign-In is not configured for this demo.'); return false;">
+                    <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google"> Sign in with google
+                </a>
+            </form>
+
+            <div class="bottom-links">
+                Don't have an account? <a href="{% url 'public_register' %}">Sign up</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const togglePassword = document.querySelector('#togglePassword');
+        const password = document.querySelector('#id_password');
+        const icon = togglePassword.querySelector('i');
+
+        togglePassword.addEventListener('click', function (e) {
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            if (type === 'text') {
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            } else {
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            }
+        });
+    </script>
+</body>
+</html>

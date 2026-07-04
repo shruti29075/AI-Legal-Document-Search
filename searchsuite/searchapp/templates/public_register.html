@@ -1,0 +1,252 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% trans "Create Account" %} - Nimble</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            /* Beautiful mesh gradient background matching the login page */
+            background-color: #e0e7ff;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.7) 0%, transparent 50%), 
+                radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.6) 0%, transparent 50%), 
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.8) 0%, transparent 50%), 
+                radial-gradient(circle at 90% 90%, rgba(233, 213, 255, 0.6) 0%, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            position: relative;
+            padding: 3rem 0;
+        }
+
+        /* Top left home link */
+        .home-link {
+            position: absolute;
+            top: 2rem;
+            left: 2.5rem;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            transition: opacity 0.2s;
+        }
+        .home-link:hover {
+            color: #ffffff;
+            opacity: 0.8;
+        }
+
+        /* Logo above card */
+        .brand-logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            color: #111827;
+            gap: 0.75rem;
+        }
+        .brand-logo-container img {
+            height: 45px;
+            width: 45px;
+            object-fit: contain;
+        }
+        .brand-name {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #111827;
+            letter-spacing: 1px;
+        }
+
+        .register-wrapper {
+            width: 100%;
+            max-width: 500px;
+            padding: 0 1rem;
+            z-index: 10;
+        }
+
+        .register-card {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            padding: 3rem 2.5rem;
+            border: none;
+        }
+
+        .card-title {
+            text-align: center;
+            font-weight: 800;
+            font-size: 1.7rem;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 2.5rem;
+            font-weight: 500;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-control {
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+            background-color: #f9fafb;
+            color: #111827;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            background-color: #ffffff;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .help-text {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 0.4rem;
+        }
+
+        .help-text i {
+            color: #6366f1;
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border: none;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 0.85rem;
+            border-radius: 12px;
+            width: 100%;
+            font-size: 1rem;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.4);
+            color: #ffffff;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .login-link a {
+            color: #6366f1;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .login-link a:hover {
+            color: #4f46e5;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="{% url 'search_page' %}" class="home-link">
+        <i class="fas fa-chevron-left"></i> Home page
+    </a>
+
+    <div class="register-wrapper">
+        <div class="register-card">
+            <div class="brand-logo-container mb-4">
+                <img src="{% static 'main/images/Nimble_circle_only.png' %}" alt="Nimble Logo" style="height: 35px; width: 35px;">
+                <span class="brand-name" style="font-size: 1.4rem;">NIMBLE</span>
+            </div>
+            
+            <h1 class="card-title">{% trans "Create Account" %}</h1>
+            <p class="card-subtitle">Set up your workspace access</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-danger" style="font-size: 0.9rem; padding: 0.75rem; border-radius: 10px;" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" autocomplete="off" novalidate>
+                {% csrf_token %}
+                <input style="display:none" type="text" name="fakeusernameremembered"/>
+                <input style="display:none" type="password" name="fakepasswordremembered"/>
+                
+                <div class="mb-3">
+                    <label for="id_username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="id_username" name="username" autocomplete="new-password" required>
+                    <div class="help-text">
+                        <i class="fas fa-info-circle me-1"></i> Letters, digits, and @/./+/-/_ only.
+                    </div>
+                    {% if form.username.errors %}
+                        <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_email" class="form-label">Email address</label>
+                    <input type="email" class="form-control" id="id_email" name="email" autocomplete="new-password" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_password1" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="id_password1" name="password1" autocomplete="new-password" required>
+                    <div class="help-text">
+                        <i class="fas fa-shield-alt me-1"></i> Minimum 8 chars. Avoid common or entirely numeric passwords.
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="id_password2" class="form-label">Password confirmation</label>
+                    <input type="password" class="form-control" id="id_password2" name="password2" autocomplete="new-password" required>
+                    <div class="help-text">
+                        <i class="fas fa-check-double me-1"></i> Re-enter your password to confirm.
+                    </div>
+                    {% if form.password2.errors %}
+                        <div class="text-danger small mt-1">{{ form.password2.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-register">
+                    {% trans "Create Account" %}
+                </button>
+            </form>
+
+            <div class="login-link">
+                Already have an account? <a href="{% url 'login' %}">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+  {% extends 'base.html' %}
+{% load static i18n %}
+
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="workspace-layout py-4">
+  
+  <!-- Modern Glassy Navbar -->
+  <div class="glass-navbar d-flex justify-content-between align-items-center mb-5 flex-wrap gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <img src="{% static 'main/images/Nimble_circle_only.png' %}" alt="Nimble" class="nav-logo">
+      <h2 class="nav-title mb-0">User Management</h2>
+    </div>
+    
+    <div class="nav-actions d-flex align-items-center gap-2 flex-wrap">
+      <a href="{% url 'dashboard' %}" class="btn btn-glass-outline btn-sm"><i class="fas fa-arrow-left me-1"></i> Back to Dashboard</a>
+      {% if request.user.role == 'superadmin' %}
+      <a href="{% url 'register' %}" class="btn btn-primary-custom btn-sm rounded-pill px-3 shadow-sm"><i class="fas fa-user-plus me-1"></i> Add New User</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="user-list-card">
+    <div class="table-responsive">
+      <table class="table custom-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>User Details</th>
+            <th>Role</th>
+            <th>Department</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <div class="user-avatar">
+                  <i class="fas fa-user text-primary"></i>
+                </div>
+                <div>
+                  <h6 class="mb-0 fw-bold text-dark">{{ u.username }}</h6>
+                  <small class="text-muted">{{ u.email|default:"No email provided" }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              {% if u.role == 'superadmin' %}
+                <span class="badge bg-danger-soft text-danger">Super Admin</span>
+              {% elif u.role == 'admin' %}
+                <span class="badge bg-primary-soft text-primary">Admin</span>
+              {% else %}
+                <span class="badge bg-secondary-soft text-secondary">User</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="text-muted fw-medium">{{ u.department|default:"-" }}</span>
+            </td>
+            <td>
+              {% if u.is_active %}
+                <span class="status-indicator active"></span> Active
+              {% else %}
+                <span class="status-indicator inactive"></span> Inactive
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-flex justify-content-end gap-2">
+                {% if request.user.role == 'superadmin' or request.user.role == 'admin' %}
+                  {% if request.user != u %}
+                  <form method="post" action="{% url 'toggle_user_status' u.id %}" class="m-0 p-0">
+                    {% csrf_token %}
+                    <button type="submit" class="action-btn toggle-btn" title="{% if u.is_active %}Deactivate{% else %}Activate{% endif %}">
+                      {% if u.is_active %}
+                        <i class="fas fa-ban text-warning"></i>
+                      {% else %}
+                        <i class="fas fa-check-circle text-success"></i>
+                      {% endif %}
+                    </button>
+                  </form>
+                  {% endif %}
+                {% endif %}
+
+                {% if request.user.role == 'superadmin' and request.user != u %}
+                <form method="post" action="{% url 'delete_user' u.id %}" class="m-0 p-0">
+                  {% csrf_token %}
+                  <button type="submit" class="action-btn delete-btn" title="Delete User" onclick="return confirm('Are you sure you want to delete this user?');">
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="text-center py-5 text-muted">
+              <i class="fas fa-users-slash mb-3 fs-1 opacity-25"></i>
+              <p class="mb-0">No users found.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  body {
+    background-color: #f8fafc !important;
+    background-image: 
+        radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%), 
+        radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.08) 0%, transparent 50%), 
+        radial-gradient(circle at 50% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 50%) !important;
+    background-attachment: fixed !important;
+  }
+
+  .glass-navbar {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 16px;
+    padding: 1rem 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  }
+
+  .nav-logo {
+    height: 40px;
+    width: 40px;
+    object-fit: contain;
+  }
+
+  .nav-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.5px;
+  }
+
+  .btn-glass-outline {
+    background: transparent;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  .btn-glass-outline:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+  }
+
+  .btn-primary-custom {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-primary-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(99, 102, 241, 0.25) !important;
+    color: white;
+  }
+
+  .user-list-card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+  }
+
+  .custom-table {
+    margin-bottom: 0;
+  }
+  
+  .custom-table th {
+    background: transparent;
+    color: #64748b;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #e2e8f0;
+    padding: 1rem;
+    font-weight: 700;
+  }
+
+  .custom-table td {
+    padding: 1.25rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+  }
+
+  .custom-table tbody tr:hover {
+    background-color: #f8fafc;
+  }
+  
+  .custom-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .user-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #e0e7ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+
+  .badge {
+    padding: 0.5rem 0.8rem;
+    border-radius: 6px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .bg-danger-soft { background-color: #fef2f2; }
+  .bg-primary-soft { background-color: #eff6ff; }
+  .bg-secondary-soft { background-color: #f1f5f9; }
+
+  .status-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+  .status-indicator.active {
+    background-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  }
+  .status-indicator.inactive {
+    background-color: #94a3b8;
+  }
+
+  .action-btn {
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #f1f5f9;
+  }
+
+  .toggle-btn:hover {
+    background: #e2e8f0;
+  }
+
+  .delete-btn {
+    color: #ef4444;
+  }
+  .delete-btn:hover {
+    background: #fef2f2;
+    color: #dc2626;
+  }
+</style>
+{% endblock %}

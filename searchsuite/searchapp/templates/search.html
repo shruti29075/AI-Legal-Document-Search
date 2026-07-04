@@ -1,0 +1,1095 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ request.LANGUAGE_CODE }}">
+
+<head>
+  <meta charset="UTF-8">
+  <title>AI Search - Nimble Document Center</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Nimble - AI-powered intelligent search">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'main/css/modern.css' %}">
+  <style>
+    body {
+      background-color: #e0e7ff;
+      background-image: 
+          radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.15) 0%, transparent 50%), 
+          radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.15) 0%, transparent 50%), 
+          radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.8) 0%, transparent 50%), 
+          radial-gradient(circle at 90% 90%, rgba(233, 213, 255, 0.15) 0%, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    .navbar {
+      background: rgba(255, 255, 255, 0.85) !important;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.3);
+      padding: 1rem 0 1.1rem;
+      box-shadow: none;
+    }
+
+    .navbar .container-fluid {
+      align-items: center;
+    }
+
+    .navbar-brand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      box-shadow: none;
+      border: none;
+      margin-right: 0;
+    }
+
+    .navbar-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      display: block;
+      background: transparent;
+    }
+
+    .navbar-center {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+      padding: 0 1rem;
+    }
+
+    .navbar-title {
+      margin: 0;
+      font-size: 2.05rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #111827;
+    }
+
+    .navbar-subtitle {
+      margin: 0.18rem 0 0;
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      font-weight: 700;
+      color: #6b7280;
+    }
+
+    .navbar-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .navbar-link {
+      color: #6b7280;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .navbar-separator {
+      color: #d1d5db;
+      font-weight: 500;
+    }
+
+    .navbar-language {
+      color: #5a67d8;
+    }
+
+    .page-body {
+      min-height: calc(100vh - 103px);
+      height: calc(100vh - 103px);
+      display: flex;
+      flex-direction: row;
+      overflow: hidden;
+    }
+
+    .left-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .right-workspace {
+      flex: 0;
+      width: 0;
+      display: none;
+      border-left: 1px solid #e5e7eb;
+      background: #f9fafb;
+      flex-direction: column;
+      transition: all 0.3s ease;
+    }
+
+    .right-workspace.active {
+      flex: 1;
+      width: auto;
+      display: flex;
+    }
+
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 1.9rem 1rem 2.15rem;
+      overflow-y: auto;
+    }
+
+    .chat-container {
+      max-width: 850px;
+      margin: 0 auto;
+      padding: 0;
+      width: 100%;
+    }
+
+    .message {
+      margin-bottom: 1.5rem;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    .message.user {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .message.assistant {
+      display: flex;
+      justify-content: center;
+    }
+
+    .message-content {
+      max-width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      line-height: 1.55;
+      word-wrap: break-word;
+      font-size: 1.02rem;
+    }
+
+    .message.assistant .message-content {
+      background: white;
+      border: 1px solid #ececec;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+      color: #111827;
+      font-weight: 700;
+      max-width: 760px;
+    }
+
+    .message.user .message-content {
+      background: linear-gradient(135deg, #5a67d8 0%, #4c51bf 100%);
+      border: 1px solid rgba(90, 103, 216, 0.55);
+      color: #ffffff;
+      font-weight: 700;
+      max-width: 760px;
+      box-shadow: 0 6px 16px rgba(90, 103, 216, 0.28);
+    }
+
+    .search-container-main {
+      position: relative;
+      z-index: 10;
+      padding: 0 1rem;
+      margin-top: auto;
+    }
+
+    .search-shell {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .search-input-group {
+      background: white;
+      border-radius: 999px;
+      padding: 0.55rem 0.75rem 0.55rem 0.95rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: nowrap;
+      align-items: center;
+      border: 1px solid #e5e7eb;
+    }
+
+    .search-icon,
+    .attach-icon {
+      color: #9ca3af;
+      font-size: 1rem;
+      flex: 0 0 auto;
+    }
+
+    .voice-btn {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      color: #9ca3af;
+      flex: 0 0 auto;
+      line-height: 1;
+    }
+
+    .voice-btn.listening {
+      color: #5a67d8;
+    }
+
+    .voice-btn:focus-visible {
+      outline: 2px solid #5a67d8;
+      outline-offset: 3px;
+      border-radius: 999px;
+    }
+
+    .search-input-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-input-group input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      border-radius: 0;
+      padding: 0.25rem 0;
+      font-size: 1.02rem;
+      color: #111827;
+      box-shadow: none;
+    }
+
+    .search-input-group input:focus {
+      outline: none;
+      box-shadow: none;
+    }
+
+    .search-buttons {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: nowrap;
+      flex: 0 0 auto;
+      align-items: center;
+    }
+
+    .btn-search {
+      background: #5a67d8;
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 0.58rem 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 82px;
+      box-shadow: 0 1px 4px rgba(90, 103, 216, 0.35);
+    }
+
+    .btn-search:hover {
+      background: #434190;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 15px rgba(90, 103, 216, 0.28);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .speaker-btn {
+      background: transparent;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      color: #6b7280;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.35rem 0.75rem;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .speaker-btn:hover {
+      color: #5a67d8;
+      border-color: #5a67d8;
+      background: #e0e7ff;
+    }
+
+    .speaker-btn.playing {
+      color: #4c51bf;
+      border-color: #4c51bf;
+      background: #ebf4ff;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 0.4;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    /* Empty Panels UI */
+    .empty-panels-container {
+      display: flex;
+      justify-content: space-between;
+      max-width: 100%;
+      padding: 0;
+      width: 100%;
+      margin: 1rem 0;
+      z-index: 5;
+    }
+
+    .panel-card {
+      flex: 0 1 420px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      border: 1px solid #f3f4f6;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-title {
+      font-weight: 800;
+      color: #111827;
+      font-size: 1.1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .panel-scroll-area {
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .history-item, .doc-item {
+      padding: 12px;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+      margin-bottom: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .history-item:hover, .doc-item:hover {
+      background: #f9fafb;
+      border-color: #e5e7eb;
+    }
+
+    .item-text { font-weight: 600; color: #374151; font-size: 0.95rem; }
+    .item-meta { font-size: 0.75rem; color: #9ca3af; margin-top: 4px; font-weight: 500; }
+
+    .doc-info { display: flex; align-items: center; gap: 12px; }
+    .doc-icon { color: #ef4444; font-size: 1.8rem; }
+    .btn-view { border-radius: 20px; font-weight: 600; font-size: 0.8rem; color: #5a67d8; border-color: #5a67d8; background: transparent; padding: 0.2rem 0.8rem;}
+    .btn-view:hover { background: #5a67d8; color: white; }
+
+    @media (max-width: 768px) {
+      .empty-panels-container { flex-direction: column; gap: 1.5rem; }
+    }
+
+    /* Reference Styling */
+    .file-reference {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .file-reference:hover {
+      background: #f8fafc;
+      border-color: #5a67d8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(90, 103, 216, 0.12);
+    }
+
+    .file-reference i.fa-file-pdf {
+      color: #ef4444;
+      font-size: 1.6rem;
+      filter: drop-shadow(0 2px 4px rgba(239, 68, 68, 0.2));
+    }
+
+    .file-reference-info {
+      flex: 1;
+    }
+
+    .file-reference-title {
+      font-weight: 700;
+      color: #1e293b;
+      font-size: 0.95rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .file-reference-meta {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .file-reference-meta::before {
+      content: '•';
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid px-3 px-lg-4 d-flex align-items-center gap-3">
+      <a class="navbar-brand" href="{% url 'search_page' %}">
+        <img src="{% static 'main/images/Nimble_circle_only.png' %}" alt="Nimble Logo" class="navbar-logo">
+      </a>
+
+      <div class="navbar-center">
+        <h1 class="navbar-title">Legal Document AI</h1>
+        <p class="navbar-subtitle">NIMBLE INTELLIGENT DOCUMENT HUB</p>
+      </div>
+
+      <div class="navbar-actions ms-auto">
+        {% if request.user.is_authenticated %}
+        <span class="navbar-link" style="color: #6366f1; font-weight: 600;">Welcome, {{ request.user.username }}</span>
+        <span class="navbar-separator">|</span>
+        {% if request.user.role == 'admin' or request.user.role == 'superadmin' %}
+        <a class="navbar-link" href="{% url 'dashboard' %}">Dashboard</a>
+        <span class="navbar-separator">|</span>
+        {% endif %}
+        <a class="navbar-link" href="{% url 'logout' %}">Logout</a>
+        {% else %}
+        <a class="navbar-link" href="{% url 'login' %}">Login</a>
+        {% endif %}
+        <span class="navbar-separator">|</span>
+        <a class="navbar-link" href="/">Home</a>
+        <span class="navbar-separator">|</span>
+        <a class="navbar-link" href="#"
+          onclick="alert('🏢 Nimble e-Solutions\n📧 Email: applicationdevlopment@nimble-esolutions.com\n📞 Phone: +91-7058686779\n📍 Location: Flat No. 4, Building No. 1, Deepashri Society Opp Reliance Mall, Mhatre Bridge, Erandwane, Pune, Maharashtra 411004, India\n\n(Contact us for any technical support or consulting)')">Contact
+          Us</a>
+        <span class="navbar-separator">|</span>
+        <form action="{% url 'set_language' %}" method="post" class="d-inline m-0 p-0">
+          {% csrf_token %}
+          <input name="next" type="hidden" value="{{ request.get_full_path }}">
+          {% if request.LANGUAGE_CODE == 'mr' %}
+          <input name="language" type="hidden" value="en">
+          <button type="submit" class="navbar-link navbar-language border-0 bg-transparent p-0">English</button>
+          {% else %}
+          <input name="language" type="hidden" value="mr">
+          <button type="submit" class="navbar-link navbar-language border-0 bg-transparent p-0">मराठी</button>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-body">
+    <div class="left-workspace" id="leftWorkspace">
+      <div class="main-stage">
+      <!-- Messages Container -->
+      <div class="chat-container" id="chatMain"></div>
+
+      <!-- Empty State Panels -->
+      {% if request.user.is_authenticated %}
+      <div id="emptyStatePanels" class="empty-panels-container">
+        
+        <!-- LEFT SIDE: Recent Searches -->
+        <div class="panel-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem;">
+            <h5 class="panel-title"><i class="fas fa-history text-muted me-2"></i> 
+              {% if request.LANGUAGE_CODE == 'mr' %}अलीकडील शोध{% else %}Recent Searches{% endif %}
+            </h5>
+            <span style="font-size: 0.7rem; font-weight: 600; color: #6b7280;">
+              {% if request.LANGUAGE_CODE == 'mr' %}शेवटचे 5{% else %}Last 5{% endif %}
+            </span>
+          </div>
+          <div class="panel-scroll-area">
+            {% for search in recent_searches %}
+            <div class="history-item" onclick="document.getElementById('userQuery').value='{{ search.query_text|escapejs }}'; document.getElementById('sendBtn').click();" 
+              style="cursor: pointer; position: relative;">
+              <div class="item-text" style="display: flex; align-items: start; gap: 0.6rem;">
+                <i class="fas fa-search" style="color: #9ca3af; font-size: 0.85rem; margin-top: 0.15rem; flex: 0 0 auto;"></i>
+                <span>{{ search.query_text }}</span>
+              </div>
+              <div class="item-meta">
+                <i class="fas fa-clock"></i> {{ search.created_at|timesince }} {% if request.LANGUAGE_CODE == 'mr' %}पूर्वी{% else %}ago{% endif %}
+              </div>
+            </div>
+            {% empty %}
+            <div class="item-meta p-2">
+              {% if request.LANGUAGE_CODE == 'mr' %}
+              <i class="fas fa-inbox text-muted"></i> कोणतेही अलीकडील शोध नाहीत<br>
+              <small style="color: #9ca3af; margin-top: 0.3rem;">वरील शोध बॉक्समध्ये प्रश्न विचारा</small>
+              {% else %}
+              <i class="fas fa-inbox text-muted"></i> No recent searches<br>
+              <small style="color: #9ca3af; margin-top: 0.3rem;">Ask your questions above</small>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- RIGHT SIDE: Your Documents -->
+        <div class="panel-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem;">
+            <h5 class="panel-title"><i class="fas fa-file-pdf text-muted me-2"></i> 
+              {% if request.LANGUAGE_CODE == 'mr' %}तुमचे दस्तऐवज{% else %}Your Documents{% endif %}
+            </h5>
+            <span style="font-size: 0.75rem; background: #fef3c7; color: #92400e; padding: 0.3rem 0.6rem; border-radius: 20px; font-weight: 600;">
+              <i class="fas fa-hourglass-end"></i> 10 {% if request.LANGUAGE_CODE == 'mr' %}मिनिट{% else %}min{% endif %}
+            </span>
+          </div>
+          <div style="font-size: 0.8rem; color: #6b7280; margin-bottom: 0.8rem; padding: 0.6rem; background: #f3f4f6; border-radius: 8px; border-left: 3px solid #ef4444;">
+            {% if request.LANGUAGE_CODE == 'mr' %}
+            ⏰ आपले PDF अपलोड केलेल्या 10 मिनिटांनंतर हटून जाऊ शकतात. लॉगआउट केल्यास ते लगेच हटून जातील.
+            {% else %}
+            ⏰ Your PDFs expire after 10 minutes. They will be removed immediately on logout.
+            {% endif %}
+          </div>
+          <div class="panel-scroll-area">
+            {% for doc in your_docs %}
+            <div class="doc-item">
+              <div class="doc-info">
+                <i class="fas fa-file-pdf doc-icon"></i>
+                <div>
+                  <div class="item-text">{{ doc.title }}</div>
+                  <div class="item-meta">{{ doc.uploaded_at|date:"M d, Y H:i" }}</div>
+                </div>
+              </div>
+              {% if doc.file %}
+              <a href="javascript:void(0)" onclick="openPdfViewer('{{ doc.file.url|escapejs }}', '{{ doc.title|escapejs }}')" class="btn btn-sm btn-view text-decoration-none">{% if request.LANGUAGE_CODE == 'mr' %}उघडा{% else %}Open{% endif %}</a>
+              {% endif %}
+            </div>
+            {% empty %}
+            <div class="item-meta p-2">
+              {% if request.LANGUAGE_CODE == 'mr' %}
+              <i class="fas fa-inbox text-muted"></i> कोणतेही दस्तऐवज नाहीत<br>
+              <small style="color: #9ca3af; margin-top: 0.3rem;">वरील बटण वापरून PDF अपलोड करा</small>
+              {% else %}
+              <i class="fas fa-inbox text-muted"></i> No documents found<br>
+              <small style="color: #9ca3af; margin-top: 0.3rem;">Upload PDFs using the button above</small>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Search Input -->
+      <div class="search-container-main">
+        <div class="search-shell"
+          style="display: flex; align-items: center; gap: 1.2rem; width: 100%; max-width: 900px; margin: 0 auto; justify-content: center;">
+          <!-- Left Bot Icon (Outside the box) -->
+          <div
+            style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 0 auto;">
+            <div
+              style="font-size: 2.4rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15)); transform: translateY(-2px);">
+              🤖
+            </div>
+            <div id="wordCounter" style="font-size: 0.75rem; color: #6b7280; font-weight: 600; margin-top: -2px;">
+              0/30 {% if request.LANGUAGE_CODE == 'mr' %}शब्द{% else %}words{% endif %}
+            </div>
+          </div>
+
+          <div class="search-input-group" style="padding: 0.4rem 0.5rem 0.4rem 1.2rem; flex: 1;">
+            <div class="search-input-wrap">
+              <input type="text" id="userQuery"
+                placeholder="{% if request.LANGUAGE_CODE == 'mr' %}येथे तुमचा प्रश्न विचारा...{% else %}Ask your question...{% endif %}"
+                data-placeholder-en="Ask your question..." data-placeholder-mr="येथे तुमचा प्रश्न विचारा..."
+                autocomplete="off">
+            </div>
+
+            <!-- Inner Right side buttons (Mic, Search) -->
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex: 0 0 auto;">
+              <button type="button" id="voiceBtn" class="voice-btn" 
+                aria-label="{% if request.LANGUAGE_CODE == 'mr' %}आवाज शोध सुरू करा{% else %}Start voice search{% endif %}"
+                title="{% if request.LANGUAGE_CODE == 'mr' %}आवाज शोध सुरू करा{% else %}Start voice search{% endif %}" style="margin-right: 0.2rem;">
+                <i class="fas fa-microphone search-icon" aria-hidden="true"
+                  style="font-size: 1.1rem; color: #9ca3af;"></i>
+              </button>
+
+              <button id="sendBtn" class="btn-search" title="{% trans 'Search' %}"
+                style="padding: 0.4rem 1.1rem; font-weight: 600; font-size: 0.95rem; text-transform: capitalize; border-radius: 20px;">
+                {% if request.LANGUAGE_CODE == 'mr' %}शोधा{% else %}Search{% endif %}
+              </button>
+            </div>
+          </div>
+
+          <!-- Outer Right side buttons (WhatsApp, Attach) -->
+          <div style="display: flex; gap: 0.8rem; align-items: center; flex: 0 0 auto;">
+
+
+            <input type="file" id="attachFile" style="display: none;" accept=".pdf">
+            <button type="button" class="voice-btn"
+              style="background: #1f2937; color: white; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(31,41,55,0.2); transition: all 0.2s;"
+              title="Upload Personal PDF" onclick="handleAttachClick()" onmouseover="this.style.transform='scale(1.05)'"
+              onmouseout="this.style.transform='scale(1)'">
+              <i class="fas fa-paperclip" style="font-size: 1.2rem;" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div> <!-- Close main-stage -->
+  </div> <!-- Close left-workspace -->
+
+    <!-- Right Workspace (PDF Viewer) -->
+    <div class="right-workspace" id="rightWorkspace">
+      <div style="padding: 12px 20px; background: white; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+        <h6 id="pdfViewerTitle" style="margin: 0; font-weight: 600; color: #111827;">📄 Document Reference</h6>
+        <button onclick="closePdfViewer()" class="btn btn-sm btn-outline-secondary" style="border-radius: 50%; width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center;" title="Close PDF View">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <iframe id="pdfViewerFrame" src="" style="width: 100%; height: 100%; border: none; flex: 1;"></iframe>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    const chatMain = document.getElementById('chatMain');
+    const sendBtn = document.getElementById('sendBtn');
+    const userQuery = document.getElementById('userQuery');
+    const voiceBtn = document.getElementById('voiceBtn');
+
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    // Attach File Logic (Personal PDF Upload)
+    const isAuthenticated = "{{ request.user.is_authenticated }}" === "True";
+
+    function handleAttachClick() {
+      if (!isAuthenticated) {
+        const msg = "{{ request.LANGUAGE_CODE }}" === "mr" 
+          ? "🔒 कृपया एआय विश्लेषणासाठी तुमचे वैयक्तिक दस्तऐवज अपलोड करण्यासाठी आधी लॉग इन करा."
+          : "🔒 Please Login first to upload your personal documents for AI analysis.";
+        alert(msg);
+        window.location.href = "{% url 'login' %}";
+        return;
+      }
+      document.getElementById('attachFile').click();
+    }
+
+    document.getElementById('attachFile').addEventListener('change', function () {
+      if (this.files.length > 0) {
+        const file = this.files[0];
+        const formData = new FormData();
+        formData.append('file', file);
+
+        appendMessage('Uploading document: ' + file.name + '...', 'user');
+
+        fetch('/upload-personal-pdf/', {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+          }
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              appendMessage('✅ ' + data.message, 'assistant');
+            } else {
+              appendMessage('❌ Failed to upload: ' + data.error, 'assistant');
+            }
+          })
+          .catch(err => {
+            appendMessage('❌ Upload error.', 'assistant');
+          });
+
+        this.value = '';
+      }
+    });
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    function applySearchPlaceholder() {
+      const isMarathi = (document.documentElement.lang || 'en').toLowerCase().startsWith('mr');
+      userQuery.placeholder = isMarathi
+        ? (userQuery.dataset.placeholderMr || 'येथे तुमचा दस्तऐवज प्रश्न टाइप करा...')
+        : (userQuery.dataset.placeholderEn || 'Ask your question...');
+    }
+
+    function setVoiceButtonState(isListening) {
+      const isMarathi = "{{ request.LANGUAGE_CODE }}" === "mr";
+      const startLabel = isMarathi ? 'आवाज शोध सुरू करा' : 'Start voice search';
+      const stopLabel = isMarathi ? 'आवाज शोध थांबवा' : 'Stop voice search';
+      
+      voiceBtn.classList.toggle('listening', isListening);
+      voiceBtn.setAttribute('aria-label', isListening ? stopLabel : startLabel);
+      voiceBtn.title = isListening ? stopLabel : startLabel;
+    }
+
+    function getSpeechLanguage() {
+      const isMarathi = (document.documentElement.lang || 'en').toLowerCase().startsWith('mr');
+      return isMarathi ? 'mr-IN' : 'en-IN';
+    }
+
+    function startVoiceSearch() {
+      if (!SpeechRecognition) {
+        appendMessage('⚠️ Voice search is not supported in this browser.', 'assistant');
+        return;
+      }
+
+      if (!recognition) {
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+        recognition.lang = getSpeechLanguage();
+
+        recognition.onstart = () => setVoiceButtonState(true);
+        recognition.onend = () => setVoiceButtonState(false);
+        recognition.onerror = () => setVoiceButtonState(false);
+        recognition.onresult = (event) => {
+          let finalTranscript = '';
+          for (let index = event.resultIndex; index < event.results.length; index++) {
+            const transcript = event.results[index][0].transcript;
+            if (event.results[index].isFinal) {
+              finalTranscript += transcript;
+            }
+          }
+
+          if (finalTranscript.trim()) {
+            userQuery.value = finalTranscript.trim();
+            userQuery.focus();
+          }
+        };
+      }
+
+      recognition.lang = getSpeechLanguage();
+      recognition.start();
+    }
+
+    function sanitizeDisplayText(text) {
+      return String(text || '')
+        .replace(/\[\s*(nimble(?:\s+e-?solutions)?(?:\s+logo)?)\s*\]/gi, '$1')
+        .replace(/(^|\s)\[(?=\s*nimble)/gi, '$1')
+        .replace(/(?<=nimble[\w\s&-]*)\](?=\s|$)/gi, '')
+        .trim();
+    }
+
+    // Show welcome message on load
+    window.addEventListener("DOMContentLoaded", function () {
+      applySearchPlaceholder();
+      const welcome = sanitizeDisplayText(`{{ welcome_message|safe }}`)
+        .replace(/<img[^>]*>/gi, '')
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+        .trim();
+      if (welcome) appendMessage(welcome, "assistant");
+      removeUnwantedUiBits();
+    });
+
+    function removeUnwantedUiBits() {
+      const blockedText = [
+        'summarize',
+        'legal rules',
+        'key compliance',
+        'application steps',
+        'sahkar ai can make mistakes',
+        'all rights reserved',
+        'media network',
+        'system: localhost',
+        'status: demo'
+      ];
+
+      const candidates = document.querySelectorAll('button, a, p, span, div, small, li');
+      candidates.forEach((el) => {
+        const text = (el.textContent || '').trim().toLowerCase();
+        if (!text) return;
+        if (blockedText.some((term) => text.includes(term))) {
+          const removable = el.closest('button, a, li, .chip, .badge, .card, .footer, footer, .status, .pill') || el;
+          removable.remove();
+        }
+      });
+    }
+
+    // Event listeners
+    sendBtn.addEventListener('click', sendMessage);
+    userQuery.addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
+
+    // Dynamic Word Counter
+    userQuery.addEventListener('input', () => {
+      const text = userQuery.value.trim();
+      const count = text ? text.split(/\s+/).length : 0;
+      const counterEl = document.getElementById('wordCounter');
+      const isMarathi = "{{ request.LANGUAGE_CODE }}" === "mr";
+      const wordText = isMarathi ? 'शब्द' : 'words';
+      if (counterEl) {
+        counterEl.textContent = count + '/30 ' + wordText;
+        counterEl.style.color = count > 30 ? '#ef4444' : '#6b7280';
+      }
+    });
+
+    if (voiceBtn) {
+      voiceBtn.addEventListener('click', startVoiceSearch);
+    }
+
+    const isMarathi = "{{ request.LANGUAGE_CODE }}" === "mr";
+
+    function sendMessage() {
+      const query = userQuery.value.trim();
+      if (!query) return;
+
+      const emptyPanels = document.getElementById('emptyStatePanels');
+      if (emptyPanels) {
+        emptyPanels.style.display = 'none';
+      }
+
+      const wordCount = query.split(/\s+/).filter(w => w.length > 0).length;
+      if (wordCount > 30) {
+        const tooLongMsg = "{{ request.LANGUAGE_CODE }}" === "mr" 
+          ? "❌ प्रश्न खूप मोठा आहे (जास्तीत जास्त ३० शब्द). कृपया तो लहान करा."
+          : "❌ Query too long (max 30 words). Please shorten it.";
+        appendMessage(tooLongMsg, "assistant");
+        return;
+      }
+
+      appendMessage(query, 'user');
+      userQuery.value = '';
+      const counterEl = document.getElementById('wordCounter');
+      if (counterEl) {
+        counterEl.textContent = '0/30 words';
+        counterEl.style.color = '#6b7280';
+      }
+      sendBtn.disabled = true;
+
+      const typingDiv = appendMessage('', 'assistant', true);
+
+      const isMarathi = "{{ request.LANGUAGE_CODE }}" === "mr";
+      const stages = isMarathi 
+        ? ["🔍 शोधत आहे...", "🧠 विश्लेषण करत आहे...", "✍️ उत्तर तयार करत आहे..."]
+        : ["🔍 Searching...", "🧠 Analyzing...", "✍️ Composing..."];
+      let stageIndex = 0;
+
+      function showStage() {
+        typingDiv.innerHTML = `<strong>${stages[stageIndex]}</strong> <span>•</span><span>•</span><span>•</span>`;
+        stageIndex++;
+        if (stageIndex < stages.length) {
+          setTimeout(showStage, 300);
+        }
+      }
+      showStage();
+
+      const formData = new FormData();
+      const lang = document.documentElement.lang || 'en';
+      formData.append('query', query);
+      formData.append('lang', lang);
+
+      fetch("{% url 'search_query' %}", {
+        method: "POST",
+        headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+        body: formData,
+        credentials: "same-origin"
+      })
+        .then(res => res.json())
+        .then(data => {
+          typingDiv.remove();
+          if (data.answer) {
+            typeEffect(data.answer, data.references || [], query);
+            
+            // Auto open disabled per user request
+            /* if (data.references && data.references.length > 0) {
+               const firstRef = data.references[0];
+               if (firstRef.url) {
+                 openPdfViewer(firstRef.url, firstRef.title);
+               }
+             } */
+          } else if (data.error) {
+            appendMessage('⚠️ {% trans "Error:" %} ' + data.error, 'assistant');
+          }
+          sendBtn.disabled = false;
+        })
+        .catch(err => {
+          typingDiv.remove();
+          appendMessage('⚠️ {% trans "Something went wrong. Please try again later." %}', 'assistant');
+          console.error(err);
+          sendBtn.disabled = false;
+        });
+    }
+
+    function readAloud(btnElement, text) {
+      if ('speechSynthesis' in window) {
+        const isCurrentlyPlaying = btnElement.classList.contains('playing');
+
+        if (window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+          document.querySelectorAll('.speaker-btn').forEach(btn => btn.classList.remove('playing'));
+        }
+
+        // If the same button was clicked while playing, we just stopped it.
+        if (isCurrentlyPlaying) return;
+
+        const msg = new SpeechSynthesisUtterance();
+        // Clean markdown tokens before speaking
+        msg.text = text.replace(/[*#`_>-]/g, '').trim();
+
+        const isMarathi = (document.documentElement.lang || 'en').toLowerCase().startsWith('mr');
+        msg.lang = isMarathi ? 'mr-IN' : 'en-IN';
+
+        msg.onstart = () => btnElement.classList.add('playing');
+        msg.onend = () => btnElement.classList.remove('playing');
+        msg.onerror = () => btnElement.classList.remove('playing');
+
+        window.speechSynthesis.speak(msg);
+      } else {
+        alert('Sorry, your browser does not support text-to-speech.');
+      }
+    }
+
+    function appendMessage(text, sender, isLoading = false) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `message ${sender}`;
+
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'message-content';
+
+      if (isLoading) {
+        contentDiv.classList.add('typing');
+      }
+
+      contentDiv.innerHTML = text;
+      msgDiv.appendChild(contentDiv);
+      chatMain.appendChild(msgDiv);
+
+      // Auto scroll to bottom
+      window.scrollTo(0, document.body.scrollHeight);
+
+      return contentDiv;
+    }
+
+    function typeEffect(answer, references, queryText = '') {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message assistant';
+
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'message-content';
+
+      let fullText = sanitizeDisplayText(answer);
+
+      // Parse the markdown using marked.js to create proper HTML elements
+      fullText = marked.parse(fullText);
+
+      const safeAnswer = sanitizeDisplayText(answer).replace(/`/g, '').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\n/g, ' ');
+      
+      // WhatsApp Share Logic
+      const waText = encodeURIComponent(`*Q:* ${queryText}\n\n*A:* ${answer}\n\n_Shared from Nimble Legal AI_`);
+      const waLink = `https://wa.me/?text=${waText}`;
+
+      fullText += `<div class="text-end mt-2" style="display: flex; gap: 10px; justify-content: flex-end;">
+          <a href="${waLink}" target="_blank" class="speaker-btn" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; color: #25D366; border: 1px solid #e5e7eb; border-radius: 20px; padding: 4px 12px; background: white; font-weight: 600; font-size: 1rem;" title="Share to WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+          </a>
+          <button class="speaker-btn" onclick="readAloud(this, \`${safeAnswer}\`)" title="Read Aloud">
+            <i class="fas fa-volume-up"></i> Listen
+          </button>
+        </div>`;
+
+      if (references && references.length > 0) {
+        const refTitle = isMarathi ? "संदर्भ (References)" : "References";
+        fullText += `<div style="margin-top: 15px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
+                        <strong style="color: #64748b; font-size: 0.85rem;">📚 ${refTitle}:</strong>
+                        <div style="margin-top: 8px;">`;
+        
+        for (let i = 0; i < references.length; i++) {
+          let ref = references[i];
+          const safeTitle = (ref.title || 'Document').replace(/'/g, "\\'");
+          const safeUrl = (ref.url || '#').replace(/'/g, "\\'");
+          
+          const pageInfo = (ref.page_display ? (isMarathi ? ` - पृष्ठ: ${ref.page_display}` : ` - Page: ${ref.page_display}`) : '');
+          fullText += `
+            <div style="margin-bottom: 5px;">
+              <a href="javascript:void(0)" onclick="openPdfViewer('${safeUrl}', '${safeTitle}', ${ref.page_display || 'null'})" style="color: #5a67d8; font-weight: 600; text-decoration: none; font-size: 0.95rem;">
+                <i class="fas fa-file-pdf" style="color: #ef4444; margin-right: 5px;"></i> ${ref.title}${pageInfo}
+              </a>
+            </div>`;
+        }
+        fullText += '</div></div>';
+      }
+
+      contentDiv.innerHTML = fullText;
+      msgDiv.appendChild(contentDiv);
+      chatMain.appendChild(msgDiv);
+
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    // PDF Viewer Functions
+    function openPdfViewer(url, title, page) {
+      document.getElementById('rightWorkspace').classList.add('active');
+      if (!url) return;
+      let src = url;
+      try {
+        if (page && !isNaN(page)) {
+          // Append page anchor for most PDF viewers
+          src = url + (url.indexOf('#') === -1 ? `#page=${page}` : `&page=${page}`);
+        }
+      } catch (e) {
+        src = url;
+      }
+      document.getElementById('pdfViewerFrame').src = src;
+      document.getElementById('pdfViewerTitle').textContent = '📄 ' + (title || 'Document Reference');
+      
+      // On mobile, scroll to the PDF viewer
+      if (window.innerWidth <= 768) {
+        setTimeout(() => {
+          document.getElementById('rightWorkspace').scrollIntoView({ behavior: 'smooth' });
+        }, 300);
+      }
+    }
+
+    function closePdfViewer() {
+      document.getElementById('rightWorkspace').classList.remove('active');
+      document.getElementById('pdfViewerFrame').src = '';
+    }
+  </script>
+</body>
+
+</html>

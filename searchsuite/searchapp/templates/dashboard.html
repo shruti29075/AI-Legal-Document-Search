@@ -1,0 +1,352 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block page_title %}{% trans 'Workspace' %}{% endblock %}
+
+{% block content %}
+<div class="workspace-layout py-4">
+
+  <!-- Slim Professional Navbar -->
+  <div class="top-navbar mb-5">
+    <div class="nav-container d-flex justify-content-between align-items-center h-100 px-4">
+      <!-- Left: Logo -->
+      <div class="nav-left">
+        <img src="{% static 'main/images/Nimble_circle_only.png' %}" alt="Nimble" class="nav-logo-slim">
+      </div>
+
+      <!-- Center: Brand Title -->
+      <div class="nav-center text-center">
+        <h1 class="brand-title mb-0">Nimble Workspace</h1>
+        <p class="brand-subtitle mb-0">DOCUMENT INTELLIGENCE DASHBOARD</p>
+      </div>
+
+      <!-- Right: Actions -->
+      <div class="nav-right d-flex align-items-center gap-3">
+        <div class="nav-links d-flex align-items-center gap-2">
+          {% if role == 'superadmin' %}
+          <a href="{% url 'register' %}" class="nav-link-item" title="{% trans 'Add User' %}"><i class="fas fa-user-plus"></i></a>
+          <span class="nav-sep">|</span>
+          {% endif %}
+          {% if role == 'admin' or role == 'superadmin' %}
+          <a href="{% url 'user_list' %}" class="nav-link-item" title="{% trans 'User List' %}"><i class="fas fa-users"></i></a>
+          <span class="nav-sep">|</span>
+          <a href="{% url 'keyword_review' %}" class="nav-link-item" title="Keywords"><i class="fas fa-tags"></i></a>
+          <span class="nav-sep">|</span>
+          {% endif %}
+          <a href="{% url 'logout' %}" class="nav-link-item logout-link text-danger"><i class="fas fa-power-off"></i></a>
+        </div>
+        <div class="user-pill ms-2">
+          <i class="fas fa-circle-user me-1"></i> {{ request.user.username }}
+        </div>
+        <div class="ms-3 d-flex align-items-center">
+          <form method="post" action="{% url 'set_keyword_pref' %}" id="keywordPrefForm">
+            {% csrf_token %}
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="useKeywordsCheckbox" name="use_keywords"
+                     value="1" {% if request.session.use_keywords %}checked{% endif %} onchange="document.getElementById('keywordPrefForm').submit();">
+              <label class="form-check-label small text-muted" for="useKeywordsCheckbox">Use keywords</label>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Add Button -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="section-heading mb-0">{% trans 'Document Categories' %}</h3>
+    {% if role == 'admin' or role == 'superadmin' %}
+    <button type="button" class="btn btn-primary-custom px-4 rounded-pill shadow-sm" data-bs-toggle="modal"
+      data-bs-target="#addCategoryModal">
+      <i class="fas fa-plus me-1"></i> {% trans 'Add Category' %}
+    </button>
+    {% endif %}
+  </div>
+
+  <!-- Category Grid -->
+  {% if folders %}
+  <div class="row g-4">
+    {% for folder in folders %}
+    <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+      <div class="category-card h-100">
+        <a href="{% url 'dashboard' folder_id=folder.id %}" class="card-content text-decoration-none">
+          <div class="icon-wrapper mb-3">
+            <i class="fas fa-folder-open"></i>
+          </div>
+          <h5 class="folder-name">{{ folder.name }}</h5>
+          <span class="folder-meta">Manage Documents <i class="fas fa-arrow-right ms-1"></i></span>
+        </a>
+
+        {% if role == 'admin' or role == 'superadmin' %}
+        <div class="card-actions">
+          <button type="button" class="action-btn edit-btn" title="Rename" data-bs-toggle="modal"
+            data-bs-target="#renameCategoryModal{{ folder.id }}">
+            <i class="fas fa-pen"></i>
+          </button>
+          <form method="post" action="{% url 'delete_folder' folder.id %}" class="d-inline m-0 p-0">
+            {% csrf_token %}
+            <button type="submit" class="action-btn delete-btn" title="Delete"
+              onclick="return confirm('Are you sure you want to delete this collection?')">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Rename Modal -->
+    {% if role == 'admin' or role == 'superadmin' %}
+    <div class="modal fade" id="renameCategoryModal{{ folder.id }}" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content custom-modal">
+          <form method="post" action="{% url 'rename_folder' folder.id %}">
+            {% csrf_token %}
+            <div class="modal-header border-0 pb-0">
+              <h5 class="modal-title fw-bold text-dark">{% trans 'Rename Category' %}</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-3">
+              <div class="mb-3">
+                <label class="form-label fw-semibold text-secondary small">{% trans 'Category Name' %}</label>
+                <input type="text" name="folder_name" class="form-control form-control-custom" value="{{ folder.name }}"
+                  required>
+              </div>
+              <div>
+                <label class="form-label fw-semibold text-secondary small">{% trans 'Keywords' %}</label>
+                <input type="text" name="folder_keywords" class="form-control form-control-custom"
+                  value="{{ folder.keywords|default:'' }}" placeholder="{% trans 'comma-separated keywords' %}">
+              </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+              <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">{% trans 'Cancel'
+                %}</button>
+              <button type="submit" class="btn btn-primary-custom rounded-pill px-4">{% trans 'Update' %}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="fas fa-folder-plus"></i></div>
+    <h4>{% trans 'No categories yet' %}</h4>
+    <p class="text-muted">{% trans 'Create your first category to start organizing documents.' %}</p>
+  </div>
+  {% endif %}
+
+  <!-- Add Category Modal -->
+  {% if role == 'admin' or role == 'superadmin' %}
+  <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content custom-modal">
+        <form method="post" action="{% url 'create_folder' %}">
+          {% csrf_token %}
+          <div class="modal-header border-0 pb-0">
+            <h5 class="modal-title fw-bold text-dark">{% trans 'Add New Category' %}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body pt-3">
+            <div class="mb-3">
+              <label class="form-label fw-semibold text-secondary small">{% trans 'Category Name' %}</label>
+              <input type="text" name="folder_name" class="form-control form-control-custom"
+                placeholder="e.g., Finance, Legal" required>
+            </div>
+            <div>
+              <label class="form-label fw-semibold text-secondary small">{% trans 'Keywords' %}</label>
+              <input type="text" name="folder_keywords" class="form-control form-control-custom"
+                placeholder="{% trans 'e.g., act, law, rule' %}">
+            </div>
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">{% trans 'Cancel'
+              %}</button>
+            <button type="submit" class="btn btn-primary-custom rounded-pill px-4">{% trans 'Create' %}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  :root {
+    --primary-blue: #0f172a;
+    --accent-purple: #6366f1;
+    --bg-light: #f8fafc;
+    --text-dark: #0f172a;
+    --text-muted: #64748b;
+  }
+
+  body {
+    background-color: var(--bg-light) !important;
+    background-image: 
+      radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, rgba(245, 158, 11, 0.05) 0px, transparent 50%) !important;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .top-navbar {
+    background: white;
+    height: 80px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+    border-bottom: 1px solid #edf2f7;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    margin: -1.5rem -1.5rem 2rem -1.5rem; /* Offset container padding */
+  }
+
+  .nav-logo-slim {
+    height: 45px;
+    width: auto;
+  }
+
+  .brand-title {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--primary-blue);
+    letter-spacing: -0.5px;
+    text-transform: none;
+  }
+
+  .brand-subtitle {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #8a99af;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nav-link-item {
+    color: #4a5568;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-link-item:hover {
+    color: var(--accent-purple);
+  }
+
+  .nav-sep {
+    color: #e2e8f0;
+    margin: 0 0.5rem;
+  }
+
+  .user-pill {
+    background: #f1f5f9;
+    padding: 0.5rem 1rem;
+    border-radius: 99px;
+    font-weight: 700;
+    color: var(--primary-blue);
+    font-size: 0.85rem;
+    border: 1px solid #e2e8f0;
+  }
+
+  .section-heading {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    letter-spacing: -0.5px;
+  }
+
+  .btn-primary-custom {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    border: none;
+    color: white;
+    font-weight: 700;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+  }
+
+  .btn-primary-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+    color: white;
+  }
+
+  .category-card {
+    background: white;
+    border-radius: 24px;
+    padding: 2rem;
+    border: 1px solid #edf2f7;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+  }
+
+  .category-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+    border-color: #cbd5e1;
+  }
+
+  .icon-wrapper {
+    width: 54px; height: 54px;
+    border-radius: 16px;
+    background: #f0f4ff;
+    color: #4f46e5;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
+    transition: all 0.3s;
+  }
+
+  .category-card:hover .icon-wrapper {
+    background: #4f46e5;
+    color: white;
+  }
+
+  .folder-name {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin-bottom: 0.6rem;
+  }
+
+  .folder-meta {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .card-actions {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    display: flex;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .category-card:hover .card-actions {
+    opacity: 1;
+  }
+
+  .action-btn {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+  }
+
+  .edit-btn { background: #f1f5f9; color: #64748b; }
+  .delete-btn { background: #fee2e2; color: #ef4444; }
+
+  .custom-modal { border-radius: 24px; padding: 0.5rem; }
+</style>
+{% endblock %}

@@ -1,0 +1,9 @@
+
+----- SEARCH ERROR -----
+Traceback (most recent call last):
+  File "C:\Users\Shlok\OneDrive\Desktop\legal_document\searchsuite\searchapp\views.py", line 961, in search_query
+    if not is_no_info(g_answer):
+                      ^^^^^^^^
+UnboundLocalError: cannot access local variable 'g_answer' where it is not associated with a value
+
+------------------------
