@@ -106,6 +106,9 @@ graph TD
 * **Multi-Modal Search:** Support for image-based search and tables extraction.
 * **Agentic Workflows:** Allow the AI to autonomously draft summary reports based on queried documents.
 * **Open-Source LLMs:** Migrate from OpenAI to local LLaMA-3 models for entirely air-gapped security.
+  
+## Output Link- https://drive.google.com/file/d/1dkVJ8_tZXuu8tjvKCYDebdK_6lCldQrm/view?usp=sharing
+
 
 ## 👤 Author Information
 **Shruti**
